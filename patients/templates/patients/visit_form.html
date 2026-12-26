@@ -1,0 +1,49 @@
+{% extends 'patients/base.html' %}
+{% load static %}
+{% block title %}{% if editing %}Edit Visit{% else %}Add Visit{% endif %} | {{ patient.name }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% if editing %}Edit Visit{% else %}Add Visit{% endif %}</h1>
+<p class="muted lead">
+    Patient: <a href="{% url 'patient_detail' patient.pk %}"><strong>{{ patient.name }}</strong></a>
+    &middot; {{ patient.age }} yrs &middot; {{ patient.get_gender_display }} &middot; {{ patient.phone }}
+</p>
+
+<form method="post" enctype="multipart/form-data" class="patient-form visit-form" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <ul class="messages"><li class="msg error">{{ form.non_field_errors|join:" " }}</li></ul>
+    {% endif %}
+
+    <div class="form-cols">
+        <div class="col">
+            {% include 'patients/_field.html' with field=form.visit_date %}
+            {% include 'patients/_field.html' with field=form.diagnosis %}
+            {% include 'patients/_field.html' with field=form.treatment %}
+
+            {% include 'patients/_upload_group.html' with field='diagnosis_docs' label='Diagnosis Documents' existing=existing.diagnosis %}
+            {% include 'patients/_upload_group.html' with field='treatment_docs' label='Treatment Documents' existing=existing.treatment %}
+        </div>
+
+        <div class="col">
+            {% include 'patients/_field.html' with field=form.medication %}
+            {% include 'patients/_field.html' with field=form.notes %}
+
+            {% include 'patients/_upload_group.html' with field='medication_docs' label='Medication Documents' existing=existing.medication %}
+            {% include 'patients/_upload_group.html' with field='other_docs' label='Other Documents' existing=existing.other %}
+        </div>
+    </div>
+
+    <p class="hint">Fill in only what applies to this visit. Accepted files: PDF, JPG, PNG, WEBP, DOC, DOCX, up to 10&nbsp;MB each.</p>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">{% if editing %}Save Changes{% else %}Save Visit{% endif %}</button>
+        <a class="btn btn-ghost btn-lg" href="{% url 'patient_detail' patient.pk %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'patients/js/form.js' %}" defer></script>
+{% endblock %}

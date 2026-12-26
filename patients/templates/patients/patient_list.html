@@ -1,0 +1,52 @@
+{% extends 'patients/base.html' %}
+{% block title %}Patient Records | Patient Database Management System{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Patient Records</h1>
+
+<form method="get" class="search" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, phone, diagnosis" aria-label="Search patients">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a class="btn btn-ghost" href="{% url 'patient_list' %}">Clear</a>{% endif %}
+</form>
+
+{% if patients %}
+<p class="count">{{ patients|length }} patient{{ patients|length|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</p>
+
+<div class="table-wrap">
+    <table class="records">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Date of Diagnosis</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td data-label="Name"><a href="{% url 'patient_detail' patient.pk %}">{{ patient.name }}</a></td>
+                <td data-label="Age">{{ patient.age }}</td>
+                <td data-label="Gender">{{ patient.get_gender_display }}</td>
+                <td data-label="Phone"><a href="tel:{{ patient.phone }}">{{ patient.phone }}</a></td>
+                <td data-label="Date of Diagnosis">{{ patient.date_of_diagnosis|date:"d M Y" }}</td>
+                <td data-label="Actions" class="actions">
+                    <a class="btn btn-small btn-primary" href="{% url 'patient_detail' patient.pk %}">View</a>
+                    <form method="post" action="{% url 'delete_patient' patient.pk %}" class="inline"
+                          onsubmit="return confirm('Delete {{ patient.name|escapejs }} and all their documents? This cannot be undone.');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="empty">No patients found.</p>
+{% endif %}
+{% endblock %}

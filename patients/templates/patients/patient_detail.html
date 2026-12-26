@@ -1,0 +1,106 @@
+{% extends 'patients/base.html' %}
+{% block title %}{{ patient.name }} | Patient Database Management System{% endblock %}
+
+{% block content %}
+<div class="detail-head">
+    <h1 class="page-title">{{ patient.name }}</h1>
+    <div class="detail-actions">
+        <a class="btn btn-primary" href="{% url 'edit_patient' patient.pk %}">Edit Patient</a>
+        <a class="btn btn-primary" href="{% url 'add_visit' patient.pk %}">Add Visit</a>
+        <form method="post" action="{% url 'delete_patient' patient.pk %}" class="inline"
+              onsubmit="return confirm('Delete {{ patient.name|escapejs }}, all their visits and documents? This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+
+<dl class="facts">
+    <div><dt>Age</dt><dd>{{ patient.age }}</dd></div>
+    <div><dt>Gender</dt><dd>{{ patient.get_gender_display }}</dd></div>
+    <div><dt>Phone</dt><dd><a href="tel:{{ patient.phone }}">{{ patient.phone }}</a></dd></div>
+    <div><dt>Email</dt><dd>{% if patient.email %}<a href="mailto:{{ patient.email }}">{{ patient.email }}</a>{% else %}&mdash;{% endif %}</dd></div>
+    <div><dt>Date of diagnosis</dt><dd>{{ patient.date_of_diagnosis|date:"d M Y" }}</dd></div>
+    <div><dt>Added</dt><dd>{{ patient.created_at|date:"d M Y, H:i" }}</dd></div>
+</dl>
+
+<div class="notes-grid">
+    <section class="note-card"><h2>Diagnosis</h2><p>{{ patient.diagnosis|default:"—"|linebreaksbr }}</p></section>
+    <section class="note-card"><h2>Treatment</h2><p>{{ patient.treatment|default:"—"|linebreaksbr }}</p></section>
+    <section class="note-card"><h2>Medication</h2><p>{{ patient.medication|default:"—"|linebreaksbr }}</p></section>
+    <section class="note-card"><h2>Notes</h2><p>{{ patient.notes|default:"—"|linebreaksbr }}</p></section>
+</div>
+
+<h2 class="section-title">Documents</h2>
+<div class="notes-grid">
+    {% for group in doc_groups %}
+    <section class="note-card">
+        <h3>{{ group.label }}</h3>
+        {% if group.items %}
+        <ul class="doc-list">
+            {% for d in group.items %}
+            <li>
+                <a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.original_name }}</a>
+                <form method="post" action="{% url 'delete_document' d.pk %}" class="inline"
+                      onsubmit="return confirm('Remove this document?');">
+                    {% csrf_token %}
+                    <button type="submit" class="linklike danger" aria-label="Remove {{ d.original_name }}">Remove</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">None uploaded.</p>
+        {% endif %}
+    </section>
+    {% endfor %}
+</div>
+
+<div class="section-head">
+    <h2 class="section-title">Visits</h2>
+    <a class="btn btn-small btn-primary" href="{% url 'add_visit' patient.pk %}">+ Add Visit</a>
+</div>
+
+{% if visits %}
+<div class="visit-list">
+    {% for v in visits %}
+    <article class="visit-card">
+        <header class="visit-head">
+            <h3>Visit on {{ v.visit_date|date:"d M Y" }}</h3>
+            <div class="visit-actions">
+                <a class="btn btn-small btn-ghost" href="{% url 'edit_visit' v.pk %}">Edit</a>
+                <form method="post" action="{% url 'delete_visit' v.pk %}" class="inline"
+                      onsubmit="return confirm('Delete this visit and its documents? This cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+            </div>
+        </header>
+
+        <dl class="visit-fields">
+            {% if v.diagnosis %}<div><dt>Diagnosis</dt><dd>{{ v.diagnosis|linebreaksbr }}</dd></div>{% endif %}
+            {% if v.treatment %}<div><dt>Treatment</dt><dd>{{ v.treatment|linebreaksbr }}</dd></div>{% endif %}
+            {% if v.medication %}<div><dt>Medication</dt><dd>{{ v.medication|linebreaksbr }}</dd></div>{% endif %}
+            {% if v.notes %}<div><dt>Notes</dt><dd>{{ v.notes|linebreaksbr }}</dd></div>{% endif %}
+            {% for group in v.doc_groups %}
+            <div>
+                <dt>{{ group.label }}</dt>
+                <dd>
+                    <ul class="doc-list">
+                        {% for d in group.items %}
+                        <li><a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.original_name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </dd>
+            </div>
+            {% endfor %}
+        </dl>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="muted">No follow-up visits recorded yet.</p>
+{% endif %}
+
+<p class="back-link"><a class="btn btn-ghost" href="{% url 'patient_list' %}">&larr; Back to all patients</a></p>
+{% endblock %}

@@ -1,0 +1,21 @@
+<div class="upload-group" data-field="{{ field }}">
+    <h3>{{ label }}</h3>
+    <div class="upload-body">
+        {% if existing %}
+        <ul class="existing-docs">
+            {% for d in existing %}
+            <li>
+                <a href="{% url 'document_file' d.pk %}" target="_blank" rel="noopener">{{ d.original_name }}</a>
+                <label class="remove-check"><input type="checkbox" name="remove_docs" value="{{ d.pk }}"> Remove</label>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        <div class="upload-rows">
+            <div class="upload-row">
+                <input type="file" name="{{ field }}" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" aria-label="{{ label }}">
+                <button type="button" class="btn btn-small add-row">+ Add</button>
+            </div>
+        </div>
+    </div>
+</div>

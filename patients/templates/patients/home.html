@@ -1,0 +1,24 @@
+{% extends 'patients/base.html' %}
+{% load static %}
+{% block title %}Home | Patient Database Management System{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block page_class %}home{% endblock %}
+
+{% block content %}
+<section class="welcome">
+    <h1 class="home-title">
+        <span>Welcome</span>
+        <span>To</span>
+        <span>Patient Database Management System</span>
+    </h1>
+
+    <div class="logo-wrap">
+        <img class="welcome-logo" src="{% static 'patients/img/logo.png' %}" alt="Dr. Rath's Dental Care logo" width="300" height="300">
+    </div>
+
+    <div class="home-actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'add_patient' %}">Add Patient</a>
+        <a class="btn btn-primary btn-lg" href="{% url 'patient_list' %}">View Patients</a>
+    </div>
+</section>
+{% endblock %}

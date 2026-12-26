@@ -1,0 +1,30 @@
+{% extends 'patients/base.html' %}
+{% load static %}
+{% block title %}Sign in | Patient Management System{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block page_class %}login{% endblock %}
+
+{% block content %}
+<section class="login-card">
+    <img src="{% static 'patients/img/logo.png' %}" alt="Dr. Rath's Dental Care logo" width="110" height="110">
+    <h1>Sign in</h1>
+    <p class="muted">Authorised clinic staff only.</p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}
+        <p class="field-error">Incorrect username or password.</p>
+        {% endif %}
+        <div class="field">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus>
+        </div>
+        <div class="field">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Sign in</button>
+    </form>
+</section>
+{% endblock %}

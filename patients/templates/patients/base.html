@@ -1,0 +1,70 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#6b4c3a">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Patient Database Management System{% endblock %}</title>
+
+    <link rel="manifest" href="{% url 'manifest' %}">
+    <link rel="icon" type="image/png" href="{% static 'patients/img/icon-192.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'patients/img/apple-touch-icon.png' %}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Patients">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Tangerine:wght@700&display=swap">
+    <link rel="stylesheet" href="{% static 'patients/css/app.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% if user.is_authenticated %}
+    {% with current=request.resolver_match.url_name %}
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'patients/img/logo.png' %}" alt="Dr. Rath's Dental Care logo" width="76" height="76">
+            <span class="brand-text">
+                <span class="brand-dr">Dr.Rath's</span>
+                <span class="brand-dental">DENTAL CARE</span>
+                <span class="brand-360">360&deg; dental solutions</span>
+            </span>
+        </a>
+    </header>
+
+    <nav class="site-nav" aria-label="Main">
+        <a href="{% url 'home' %}" {% if current == 'home' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'add_patient' %}" {% if current == 'add_patient' %}aria-current="page"{% endif %}>Add Patient</a>
+        <a href="{% url 'patient_list' %}" {% if current == 'patient_list' %}aria-current="page"{% endif %}>View Patients</a>
+        <form method="post" action="{% url 'logout' %}" class="nav-signout">
+            {% csrf_token %}
+            <button type="submit" class="linklike">Sign out</button>
+        </form>
+    </nav>
+    {% endwith %}
+    {% endif %}
+
+    <main class="page {% block page_class %}{% endblock %}">
+        {% if messages %}
+        <ul class="messages" role="status">
+            {% for message in messages %}
+            <li class="msg {{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(function () {});
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
