@@ -1,0 +1,26 @@
+{% extends 'patients/base.html' %}
+{% block title %}Delete Patient | Dr. Rath's Dental Care{% endblock %}
+
+{% block content %}
+<div class="confirm-box">
+    <h2>Delete Patient</h2>
+    <p class="confirm-text">Are you sure you want to delete "{{ patient.name }}"?</p>
+    <p class="confirm-note">Their visits and documents will be deleted too. This cannot be undone.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="confirm-buttons">
+            <button type="submit" class="btn btn-confirm">Confirm</button>
+            <a href="{% url 'view_patients' %}" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .confirm-box { width: calc(100% - 2rem); max-width: 560px; margin: 2.5rem auto; padding: 2.5rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; }
+    .confirm-text { font-size: 1.25em; margin: 0 0 12px; }
+    .confirm-note { margin: 0 0 30px; }
+    .confirm-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+    .confirm-buttons .btn { min-width: 120px; padding: 12px 30px; text-align: center; font-size: 1em; }
+</style>
+{% endblock %}

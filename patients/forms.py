@@ -9,10 +9,10 @@ ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png", ".webp", ".doc", ".docx"}
 
 # (form field name, PatientDocument.category, heading shown on the page)
 DOCUMENT_GROUPS = [
-    ("diagnosis_docs", "diagnosis", "Diagnosis Documents"),
-    ("treatment_docs", "treatment", "Treatment Documents"),
-    ("medication_docs", "medication", "Medication Documents"),
-    ("other_docs", "other", "Other Documents"),
+    ("diagnosis_files", "diagnosis", "Diagnosis Documents"),
+    ("treatment_files", "treatment", "Treatment Documents"),
+    ("medication_files", "medication", "Medication Documents"),
+    ("other_files", "other", "Other Documents"),
 ]
 
 
@@ -33,10 +33,6 @@ class PatientForm(forms.ModelForm):
             "name", "age", "gender", "phone", "email",
             "date_of_diagnosis", "diagnosis", "treatment", "medication", "notes",
         ]
-        labels = {
-            "name": "Full name",
-            "date_of_diagnosis": "Date of diagnosis",
-        }
         widgets = {
             "name": forms.TextInput(attrs={"autocomplete": "off"}),
             "age": forms.NumberInput(attrs={"min": 0, "max": 120, "inputmode": "numeric"}),
@@ -74,7 +70,7 @@ class VisitForm(forms.ModelForm):
     class Meta:
         model = Visit
         fields = ["visit_date", "diagnosis", "treatment", "medication", "notes"]
-        labels = {"visit_date": "Visit date"}
+        labels = {"visit_date": "Date"}
         widgets = {
             "visit_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "diagnosis": forms.Textarea(attrs={"rows": 3}),

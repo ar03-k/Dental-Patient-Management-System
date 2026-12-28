@@ -1,0 +1,28 @@
+{% if form.non_field_errors %}
+<ul class="messages"><li class="msg error">{{ form.non_field_errors|join:" " }}</li></ul>
+{% endif %}
+
+<div class="form-columns">
+    <div class="form-column">
+        {% include 'patients/_form_row.html' with field=form.name %}
+        {% include 'patients/_form_row.html' with field=form.age %}
+        {% include 'patients/_form_row.html' with field=form.gender %}
+        {% include 'patients/_form_row.html' with field=form.diagnosis %}
+        {% include 'patients/_form_row.html' with field=form.treatment %}
+
+        {% include 'patients/_upload_section.html' with category='diagnosis' label='Diagnosis Documents' existing=existing.diagnosis %}
+        {% include 'patients/_upload_section.html' with category='treatment' label='Treatment Documents' existing=existing.treatment %}
+    </div>
+
+    <div class="form-column">
+        {% include 'patients/_form_row.html' with field=form.phone %}
+        {% include 'patients/_form_row.html' with field=form.email %}
+        {% include 'patients/_form_row.html' with field=form.date_of_diagnosis %}
+        {% include 'patients/_form_row.html' with field=form.medication %}
+        {% include 'patients/_form_row.html' with field=form.notes %}
+
+        {% include 'patients/_upload_section.html' with category='medication' label='Medication Documents' existing=existing.medication %}
+        {% include 'patients/_upload_section.html' with category='other' label='Other Documents' existing=existing.other %}
+    </div>
+</div>
+<p class="form-hint">Accepted files: PDF, JPG, PNG, WEBP, DOC, DOCX, up to 10&nbsp;MB each.</p>

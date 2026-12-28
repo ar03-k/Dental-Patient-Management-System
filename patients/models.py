@@ -90,6 +90,27 @@ class PatientDocument(models.Model):
     def __str__(self):
         return self.original_name
 
+    @property
+    def file_type(self):
+        """Short type used for the PDF / DOC / IMG badge on the patient page."""
+        ext = os.path.splitext(self.original_name)[1].lower().lstrip(".")
+        if ext in ("jpg", "jpeg", "png", "gif", "webp"):
+            return "image"
+        if ext == "pdf":
+            return "pdf"
+        if ext in ("doc", "docx"):
+            return "word"
+        if ext in ("xls", "xlsx"):
+            return "excel"
+        return "file"
+
+    @property
+    def file_size(self):
+        """Size in bytes, or None if the file is missing on disk (never raises)."""
+        try:
+            return self.file.size
+        except (OSError, ValueError):
+            return None
 
 
 @receiver(post_delete, sender=PatientDocument)

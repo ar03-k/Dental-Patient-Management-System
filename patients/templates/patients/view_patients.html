@@ -1,0 +1,121 @@
+{% extends 'patients/base.html' %}
+{% block title %}Patient Records | Dr. Rath's Dental Care{% endblock %}
+
+{% block content %}
+<div class="patient-records-container">
+    <div class="header-section">
+        <h2 class="records-title"><b>Patient Records</b></h2>
+
+        <div class="search-container">
+            <form class="search-form" method="get" role="search">
+                <input type="text" name="q" placeholder="Search patients..." value="{{ q }}" aria-label="Search patients">
+                <button type="submit" class="btn btn-search">Search</button>
+                {% if q %}<a href="{% url 'view_patients' %}" class="btn btn-cancel">Clear</a>{% endif %}
+            </form>
+        </div>
+    </div>
+
+    {% if patients %}
+    <div class="records-table-container">
+        <table class="records-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Date of Diagnosis</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td data-label="Name">{{ patient.name }}</td>
+                    <td data-label="Age">{{ patient.age }}</td>
+                    <td data-label="Gender">{{ patient.get_gender_display }}</td>
+                    <td data-label="Phone">{{ patient.phone }}</td>
+                    <td data-label="Date of Diagnosis">{{ patient.date_of_diagnosis|date:"d M Y" }}</td>
+                    <td class="actions">
+                        <a href="{% url 'patient_detail' patient.pk %}" class="btn">View</a>
+                        <a href="{% url 'delete_patient' patient.pk %}" class="btn btn-danger">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="no-patients">No patients found</p>
+    {% endif %}
+</div>
+
+<style>
+    .patient-records-container { max-width: 1150px; margin: 0 auto; padding: 1.5rem 20px 2rem; }
+    .records-title { margin: 0 0 14px; }
+
+    .search-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+    .search-form input {
+        width: 300px;
+        max-width: 100%;
+        min-height: 46px;
+        padding: .65rem 1.2rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--brown);
+        font: inherit;
+    }
+
+    .records-table-container {
+        overflow-x: auto;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+    .records-table { width: 100%; border-collapse: collapse; }
+    .records-table th {
+        background-color: var(--brown);
+        color: var(--cream);
+        padding: .9rem 1.1rem;
+        text-align: left;
+        white-space: nowrap;
+        font-family: var(--font-display);
+    }
+    .records-table td { padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .records-table tbody tr:last-child td { border-bottom: 0; }
+    .records-table tbody tr:hover { background-color: rgba(254, 250, 224, .85); }
+    .records-table .actions { white-space: nowrap; }
+    .records-table .btn { padding: .35rem 1rem; margin-right: 5px; }
+    .no-patients { font-size: 1.1rem; }
+
+    /* on phones every row becomes a small card */
+    @media (max-width: 700px) {
+        .patient-records-container { padding: 12px; }
+        .search-form input { flex: 1 1 0; min-width: 0; width: auto; }
+        .records-table-container { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+        .records-table thead { position: absolute; left: -9999px; }
+        .records-table, .records-table tbody, .records-table tr, .records-table td { display: block; width: 100%; }
+        .records-table tr {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 12px;
+            padding: 6px 0;
+        }
+        .records-table td {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            border: 0;
+            padding: 5px 14px;
+            text-align: right;
+        }
+        .records-table td[data-label]::before { content: attr(data-label); font-weight: bold; text-align: left; }
+        .records-table td.actions { justify-content: flex-end; padding-top: 10px; }
+        .records-table tbody tr:last-child td { border-bottom: 0; }
+    }
+</style>
+{% endblock %}

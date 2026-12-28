@@ -6,8 +6,9 @@ from . import views
 
 urlpatterns = [
     path("", views.home, name="home"),
-    path("patients/", views.patient_list, name="patient_list"),
+    path("patients/", views.view_patients, name="view_patients"),
     path("patients/add/", views.add_patient, name="add_patient"),
+    path("patients/<int:pk>/added/", views.addpatient_success, name="addpatient_success"),
     path("patients/<int:pk>/", views.patient_detail, name="patient_detail"),
     path("patients/<int:pk>/edit/", views.edit_patient, name="edit_patient"),
     path("patients/<int:pk>/delete/", views.delete_patient, name="delete_patient"),
@@ -15,7 +16,6 @@ urlpatterns = [
     path("visits/<int:pk>/edit/", views.edit_visit, name="edit_visit"),
     path("visits/<int:pk>/delete/", views.delete_visit, name="delete_visit"),
     path("documents/<int:pk>/", views.document_file, name="document_file"),
-    path("documents/<int:pk>/delete/", views.delete_document, name="delete_document"),
     path(
         "login/",
         auth_views.LoginView.as_view(template_name="registration/login.html"),

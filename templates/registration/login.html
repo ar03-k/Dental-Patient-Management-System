@@ -1,30 +1,56 @@
 {% extends 'patients/base.html' %}
-{% load static %}
-{% block title %}Sign in | Patient Management System{% endblock %}
+{% block title %}Log in | Dr. Rath's Dental Care{% endblock %}
 {% block body_class %}login-page{% endblock %}
-{% block page_class %}login{% endblock %}
+{% block watermark %}{% endblock %}
 
 {% block content %}
-<section class="login-card">
-    <img src="{% static 'patients/img/logo.png' %}" alt="Dr. Rath's Dental Care logo" width="110" height="110">
-    <h1>Sign in</h1>
-    <p class="muted">Authorised clinic staff only.</p>
-
-    <form method="post" novalidate>
+<div class="login-container">
+    <h2>Staff log in</h2>
+    {% if form.errors %}
+        <p class="error-message">The username or password was not recognized.</p>
+    {% endif %}
+    <form method="post">
         {% csrf_token %}
-        {% if form.errors %}
-        <p class="field-error">Incorrect username or password.</p>
-        {% endif %}
-        <div class="field">
-            <label for="id_username">Username</label>
-            <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus>
-        </div>
-        <div class="field">
-            <label for="id_password">Password</label>
-            <input type="password" name="password" id="id_password" autocomplete="current-password" required>
-        </div>
         <input type="hidden" name="next" value="{{ next }}">
-        <button type="submit" class="btn btn-primary btn-lg btn-block">Sign in</button>
+        <div class="form-row">
+            {{ form.username.label_tag }}
+            {{ form.username }}
+        </div>
+        <div class="form-row">
+            {{ form.password.label_tag }}
+            {{ form.password }}
+        </div>
+        <button class="btn" type="submit">Log in</button>
     </form>
-</section>
+</div>
+
+<style>
+    .login-container {
+        max-width: 420px;
+        margin: 2.5rem auto;
+        padding: 2rem 1.75rem;
+        color: var(--brown);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+    }
+    .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+    .form-row label { font-weight: bold; }
+    .form-row input {
+        padding: .65rem .9rem;
+        border: 1px solid var(--line);
+        border-radius: .75rem;
+        background: var(--white);
+        color: var(--brown);
+        font: inherit;
+    }
+    .error-message { color: var(--danger); }
+    @media (max-width: 600px) { .login-container { margin: 1rem; } }
+</style>
 {% endblock %}

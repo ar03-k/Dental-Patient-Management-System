@@ -1,0 +1,19 @@
+{% extends 'patients/base.html' %}
+{% block title %}Add New Patient | Dr. Rath's Dental Care{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="page-header"><b>Add New Patient</b></h2>
+    <form method="post" enctype="multipart/form-data" id="patient-form">
+        {% csrf_token %}
+        {% include 'patients/_patient_fields.html' %}
+
+        <div class="form-buttons">
+            <button type="submit" class="btn"><b>Save Patient</b></button>
+        </div>
+    </form>
+</div>
+
+{% include 'patients/_form_styles.html' %}
+{% include 'patients/_form_scripts.html' %}
+{% endblock %}

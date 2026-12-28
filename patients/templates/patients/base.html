@@ -1,12 +1,13 @@
-{% load static %}<!DOCTYPE html>
+<!DOCTYPE html>
+{% load static %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Dr. Rath's Dental Care{% endblock %}</title>
     <meta name="theme-color" content="#6b4c3a">
+    <meta name="description" content="Dr. Rath's Dental Care patient management">
     <meta name="robots" content="noindex, nofollow">
-    <title>{% block title %}Patient Database Management System{% endblock %}</title>
-
     <link rel="manifest" href="{% url 'manifest' %}">
     <link rel="icon" type="image/png" href="{% static 'patients/img/icon-192.png' %}">
     <link rel="apple-touch-icon" href="{% static 'patients/img/apple-touch-icon.png' %}">
@@ -17,36 +18,198 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Tangerine:wght@700&display=swap">
-    <link rel="stylesheet" href="{% static 'patients/css/app.css' %}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tangerine:wght@700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+
+    <style>
+        /* ================================================================
+           THEME COLOURS (same as the clinic website). Change them here and
+           every page follows. Use the Reload button after editing.
+           ================================================================ */
+        :root {
+            --cream: #fefae0;     /* page background, text on dark areas */
+            --sand: #f5edd4;      /* soft panels */
+            --tan: #a98467;       /* light brown: buttons */
+            --brown: #6b4c3a;     /* dark brown: all text, header, hover */
+            --line: #d4c5b0;      /* borders */
+            --white: #ffffff;
+            --ink: #4a3525;       /* darker brown for headings */
+            --card: rgba(255, 255, 255, 0.88);   /* a little see-through so the watermark shows */
+            --danger: #a3372d;    /* error messages only */
+            --ease: .25s ease;
+            --radius-md: 1rem;
+            --radius-lg: 1.5rem;
+            --shadow-sm: 0 5px 15px rgba(74, 53, 37, .07);
+            --shadow-md: 0 20px 25px -12px rgba(74, 53, 37, .18);
+            --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+        }
+
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0 0 env(safe-area-inset-bottom);
+            position: relative;
+            min-height: 100vh;
+            background-color: var(--cream);
+            color: var(--brown);
+            line-height: 1.5;
+        }
+        a { color: var(--brown); }
+        h1, h2, h3, h4 { color: var(--ink); font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
+        body.home-page, body.login-page { background: linear-gradient(135deg, var(--cream) 0%, var(--sand) 100%); background-attachment: fixed; }
+        h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem); }
+        h3 { font-size: 1.4rem; }
+        h4 { font-size: 1.15rem; }
+        ::placeholder { color: var(--brown); opacity: .55; }
+        :focus-visible { outline: 3px solid rgba(169, 132, 103, .6); outline-offset: 2px; }
+
+        /* ---------- header: logo + clinic name ---------- */
+        header {
+            background-color: var(--brown);
+            color: var(--cream);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: calc(clamp(.55rem, 1.8dvh, 1.5rem) + env(safe-area-inset-top)) 1rem clamp(.55rem, 1.8dvh, 1.5rem);
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(.75rem, 1.6vw, 1.4rem);
+            max-width: 1200px;
+            width: 100%;
+        }
+        .header-content a { display: flex; align-items: center; gap: inherit; color: var(--cream); text-decoration: none; }
+        .header-content img {
+            width: clamp(52px, min(13dvh, 24vw), 120px);
+            height: auto;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            flex: none;
+        }
+        .header-content h1 { margin: 0; color: var(--cream); line-height: 1.05; font-family: Arial, sans-serif; font-weight: 700; display: flex; align-items: baseline; gap: .5rem; }
+        .clinic-script {
+            font-family: 'Tangerine', 'Monotype Corsiva', cursive;
+            font-style: italic;
+            font-size: clamp(2.2rem, min(7dvh, 11vw), 4.2rem);
+        }
+        .clinic-name { font-family: var(--font-display); font-weight: 700; letter-spacing: .12em; font-size: clamp(1.05rem, min(3.6dvh, 5vw), 2rem); }
+
+        /* ---------- nav: boxes touch each other and fade to dark brown on hover ---------- */
+        nav {
+            background-color: var(--sand);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .07);
+            position: sticky; top: 0; z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+        }
+        nav form { margin: 0; display: flex; }
+        nav a, .nav-button {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 0 1.5rem;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            color: var(--brown);
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            text-decoration: none;
+            font: inherit;
+            cursor: pointer;
+            transition: background-color var(--ease), color var(--ease);
+        }
+        nav a:hover, .nav-button:hover,
+        nav a:focus-visible, .nav-button:focus-visible { background-color: var(--brown); color: var(--cream); }
+        nav a:focus-visible, .nav-button:focus-visible { outline-offset: -3px; }
+
+        /* ---------- logo watermark behind every page (not Home, not Log in) ---------- */
+        .global-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .global-watermark img { display: block; width: min(44vmin, 340px); height: auto; opacity: .15; }
+
+        /* ---------- buttons ---------- */
+        .btn {
+            display: inline-block;
+            background-color: var(--tan);
+            color: var(--cream);
+            padding: .65rem 1.5rem;
+            border: 2px solid var(--tan);
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font: inherit;
+            font-size: .95rem;
+            line-height: 1.3;
+            transition: transform .2s ease, box-shadow .2s ease, background-color var(--ease), color var(--ease), border-color var(--ease);
+        }
+        .btn:hover, .btn:focus-visible { background-color: var(--brown); border-color: var(--brown); color: var(--cream); transform: translateY(-2px); box-shadow: 0 10px 18px -8px rgba(74, 53, 37, .5); }
+        .btn-danger, .btn-cancel { background-color: transparent; color: var(--brown); border-color: var(--tan); }
+        .btn-danger:hover, .btn-cancel:hover { background-color: var(--tan); border-color: var(--tan); }
+        .btn-sm { padding: .35rem 1rem; font-size: .9rem; }
+
+        /* ---------- messages ---------- */
+        .messages { list-style: none; margin: 1rem auto 0; padding: 0 1rem; max-width: 1150px; }
+        .msg { padding: .75rem 1.1rem; border: 1px solid var(--line); border-left: 5px solid var(--tan); border-radius: var(--radius-md); background: var(--white); box-shadow: var(--shadow-sm); margin-bottom: .5rem; }
+        .msg.error { border-left-color: var(--danger); color: var(--danger); background: #fbeceb; }
+
+        .msg { transition: opacity .6s ease; }
+        .fade-out { opacity: 0; }
+        @media (max-width: 800px) { nav { position: static; } }
+        @media (max-width: 600px) {
+            .header-content h1 { flex-direction: column; align-items: flex-start; gap: 0; }
+            nav a, .nav-button { padding: 0 .65rem; font-size: .9rem; }
+        }
+        @media (max-height: 520px) { nav a, .nav-button { min-height: 40px; } }
+        @media print { header, nav, .global-watermark { display: none !important; } }
+    </style>
 </head>
 <body class="{% block body_class %}{% endblock %}">
-    {% if user.is_authenticated %}
-    {% with current=request.resolver_match.url_name %}
-    <header class="site-header">
-        <a class="brand" href="{% url 'home' %}">
-            <img src="{% static 'patients/img/logo.png' %}" alt="Dr. Rath's Dental Care logo" width="76" height="76">
-            <span class="brand-text">
-                <span class="brand-dr">Dr.Rath's</span>
-                <span class="brand-dental">DENTAL CARE</span>
-                <span class="brand-360">360&deg; dental solutions</span>
-            </span>
-        </a>
+    <header>
+        <div class="header-content">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'patients/img/logo.png' %}" alt="Dr. Rath's Dental Care logo" width="100" height="100">
+                <h1>
+                    <span class="clinic-script">Dr. Rath's</span>
+                    <span class="clinic-name">DENTAL CARE</span>
+                </h1>
+            </a>
+        </div>
     </header>
-
-    <nav class="site-nav" aria-label="Main">
-        <a href="{% url 'home' %}" {% if current == 'home' %}aria-current="page"{% endif %}>Home</a>
-        <a href="{% url 'add_patient' %}" {% if current == 'add_patient' %}aria-current="page"{% endif %}>Add Patient</a>
-        <a href="{% url 'patient_list' %}" {% if current == 'patient_list' %}aria-current="page"{% endif %}>View Patients</a>
-        <form method="post" action="{% url 'logout' %}" class="nav-signout">
-            {% csrf_token %}
-            <button type="submit" class="linklike">Sign out</button>
-        </form>
+    <nav aria-label="Main">
+        <a href="{% url 'home' %}"><b>Home</b></a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'add_patient' %}"><b>Add Patient</b></a>
+            <a href="{% url 'view_patients' %}"><b>View Patients</b></a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-button"><b>Log out</b></button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}"><b>Log in</b></a>
+        {% endif %}
     </nav>
-    {% endwith %}
-    {% endif %}
 
-    <main class="page {% block page_class %}{% endblock %}">
+    {% block watermark %}
+    <div class="global-watermark">
+        <img src="{% static 'patients/img/logo.png' %}" alt="">
+    </div>
+    {% endblock %}
+
+    <main>
         {% if messages %}
         <ul class="messages" role="status">
             {% for message in messages %}
@@ -59,12 +222,33 @@
     </main>
 
     <script>
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", function () {
-                navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(function () {});
+        // Success messages disappear by themselves after 10 seconds.
+        document.addEventListener('DOMContentLoaded', function () {
+            var items = document.querySelectorAll('.msg:not(.error), [data-autohide]');
+            if (!items.length) { return; }
+            setTimeout(function () {
+                items.forEach(function (el) {
+                    el.style.transition = 'opacity .6s ease, max-height .6s ease, margin .6s ease, padding .6s ease';
+                    el.style.overflow = 'hidden';
+                    el.style.maxHeight = el.offsetHeight + 'px';
+                    void el.offsetHeight;
+                    el.style.opacity = '0';
+                    el.style.maxHeight = '0';
+                    el.style.margin = '0';
+                    el.style.padding = '0';
+                    el.style.border = '0';
+                    setTimeout(function () { el.remove(); }, 700);
+                });
+            }, 10000);
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: '/' })
+                    .catch(error => console.error('App installation support could not start:', error));
             });
         }
     </script>
-    {% block scripts %}{% endblock %}
 </body>
 </html>

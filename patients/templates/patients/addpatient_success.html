@@ -1,0 +1,24 @@
+{% extends 'patients/base.html' %}
+{% block title %}Patient Added | Dr. Rath's Dental Care{% endblock %}
+
+{% block content %}
+<div class="confirm-box">
+    <h2 data-autohide>Success!</h2>
+    <p class="confirm-text" data-autohide>Patient added successfully!</p>
+    <p class="confirm-note">{{ patient.name }}</p>
+
+    <div class="confirm-buttons">
+        <a href="{% url 'home' %}" class="btn btn-home">Return to Home</a>
+        <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-view">View Patient</a>
+        <a href="{% url 'add_patient' %}" class="btn btn-add">Add New Patient</a>
+    </div>
+</div>
+
+<style>
+    .confirm-box { width: calc(100% - 2rem); max-width: 640px; margin: 2.5rem auto; padding: 2.5rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); text-align: center; }
+    .confirm-text { font-size: 1.25em; margin: 0 0 12px; }
+    .confirm-note { margin: 0 0 30px; font-weight: bold; }
+    .confirm-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+    .confirm-buttons .btn { min-width: 150px; padding: 12px 20px; text-align: center; font-size: 1em; }
+</style>
+{% endblock %}

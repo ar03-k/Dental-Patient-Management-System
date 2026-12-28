@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
 
 from .forms import (
     DOCUMENT_GROUPS,
@@ -18,15 +18,33 @@ from .forms import (
 from .models import Patient, PatientDocument, Visit
 
 
-@login_required
 def home(request):
+    """Welcome page. It shows no patient data, so it is visible before logging in."""
     return render(request, "patients/home.html")
 
 
 # --- helpers -------------------------------------------------------------
 
+def _already_saved(patient, visit, category, f):
+    """True if an identical file (same name and size) is already stored in this slot.
+
+    Protects against the same upload arriving twice (double-tap on Save, slow
+    connection, browser re-sending the form)."""
+    for doc in PatientDocument.objects.filter(
+        patient=patient, visit=visit, category=category, original_name=f.name[:255]
+    ):
+        try:
+            if doc.file.size == f.size:
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
 def _save_documents(patient, files, visit=None):
     for category, f in files:
+        if _already_saved(patient, visit, category, f):
+            continue
         PatientDocument.objects.create(
             patient=patient, visit=visit, category=category, file=f, original_name=f.name[:255]
         )
@@ -46,6 +64,7 @@ def _existing_by_category(documents):
 
 # --- patients ------------------------------------------------------------
 
+@never_cache
 @login_required
 def add_patient(request):
     if request.method == "POST":
@@ -55,21 +74,24 @@ def add_patient(request):
             with transaction.atomic():
                 patient = form.save()
                 _save_documents(patient, files)
-            messages.success(request, f"Saved {patient.name}.")
-            return redirect(patient)
+            return redirect("addpatient_success", pk=patient.pk)
         for err in upload_errors:
             messages.error(request, err)
     else:
         form = PatientForm()
-    return render(
-        request,
-        "patients/patient_form.html",
-        {"form": form, "editing": False, "existing": {}},
-    )
+    return render(request, "patients/add_patient.html", {"form": form, "existing": {}})
 
 
+@never_cache
 @login_required
-def patient_list(request):
+def addpatient_success(request, pk):
+    patient = get_object_or_404(Patient, pk=pk)
+    return render(request, "patients/addpatient_success.html", {"patient": patient})
+
+
+@never_cache
+@login_required
+def view_patients(request):
     q = request.GET.get("q", "").strip()
     patients = Patient.objects.all()
     if q:
@@ -79,30 +101,46 @@ def patient_list(request):
             | Q(email__icontains=q)
             | Q(diagnosis__icontains=q)
         )
-    return render(request, "patients/patient_list.html", {"patients": patients, "q": q})
+    return render(request, "patients/view_patients.html", {"patients": patients, "q": q})
 
 
+@never_cache
 @login_required
 def patient_detail(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
-    registration_docs = patient.documents.filter(visit__isnull=True)
-    visits = list(patient.visits.prefetch_related("documents"))
-    for v in visits:
-        v.doc_groups = group_documents(v.documents.all(), only_with_files=True)
+
+    # Sitting 1 is the registration (shown as "Basic Information"); follow-up visits are
+    # numbered from 2 in date order, so the numbers stay right if a visit date is edited.
+    visits = list(patient.visits.order_by("visit_date", "created_at", "pk"))
+    sitting_of_visit = {}
+    for number, visit in enumerate(visits, start=2):
+        visit.sitting = number
+        sitting_of_visit[visit.pk] = number
+
+    documents = list(patient.documents.order_by("uploaded_at", "pk"))
+    for doc in documents:
+        doc.sitting = sitting_of_visit.get(doc.visit_id, 1)
+
+    category_names = dict(PatientDocument.CATEGORY_CHOICES)
+    document_categories = []
+    for _field, category, _label in DOCUMENT_GROUPS:
+        items = [d for d in documents if d.category == category]
+        if items:
+            document_categories.append({"label": category_names[category], "docs": items})
+
     return render(
         request,
         "patients/patient_detail.html",
-        {
-            "patient": patient,
-            "doc_groups": group_documents(registration_docs),
-            "visits": visits,
-        },
+        {"patient": patient, "visits": visits, "document_categories": document_categories},
     )
 
 
+@never_cache
 @login_required
 def edit_patient(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
+    # The files attached when the patient was registered. Files added during a visit are
+    # managed on that visit's own edit page.
     registration_docs = patient.documents.filter(visit__isnull=True)
     if request.method == "POST":
         form = PatientForm(request.POST, instance=patient)
@@ -112,7 +150,7 @@ def edit_patient(request, pk):
                 form.save()
                 _remove_selected(request, registration_docs)
                 _save_documents(patient, files)
-            messages.success(request, "Changes saved.")
+            messages.success(request, "Patient updated successfully!")
             return redirect(patient)
         for err in upload_errors:
             messages.error(request, err)
@@ -120,28 +158,27 @@ def edit_patient(request, pk):
         form = PatientForm(instance=patient)
     return render(
         request,
-        "patients/patient_form.html",
-        {
-            "form": form,
-            "editing": True,
-            "patient": patient,
-            "existing": _existing_by_category(registration_docs),
-        },
+        "patients/edit_patient.html",
+        {"form": form, "patient": patient, "existing": _existing_by_category(registration_docs)},
     )
 
 
+@never_cache
 @login_required
-@require_POST
 def delete_patient(request, pk):
+    """GET asks "are you sure?"; only the Confirm button (POST) deletes."""
     patient = get_object_or_404(Patient, pk=pk)
-    name = patient.name
-    patient.delete()
-    messages.success(request, f"Deleted {name}.")
-    return redirect("patient_list")
+    if request.method == "POST":
+        name = patient.name
+        patient.delete()
+        messages.success(request, f"Deleted {name}.")
+        return redirect("view_patients")
+    return render(request, "patients/delete_patient.html", {"patient": patient})
 
 
 # --- visits --------------------------------------------------------------
 
+@never_cache
 @login_required
 def add_visit(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
@@ -159,17 +196,18 @@ def add_visit(request, pk):
                     visit.patient = patient
                     visit.save()
                     _save_documents(patient, files, visit=visit)
-                messages.success(request, "Visit added.")
+                messages.success(request, "Visit added successfully!")
                 return redirect(patient)
     else:
         form = VisitForm()
     return render(
         request,
-        "patients/visit_form.html",
-        {"form": form, "patient": patient, "editing": False, "existing": {}},
+        "patients/add_visit.html",
+        {"form": form, "patient": patient, "existing": {}},
     )
 
 
+@never_cache
 @login_required
 def edit_visit(request, pk):
     visit = get_object_or_404(Visit.objects.select_related("patient"), pk=pk)
@@ -185,35 +223,33 @@ def edit_visit(request, pk):
                 form.save()
                 _remove_selected(request, visit_docs)
                 _save_documents(patient, files, visit=visit)
-            messages.success(request, "Visit updated.")
+            messages.success(request, "Visit updated successfully!")
             return redirect(patient)
     else:
         form = VisitForm(instance=visit)
     return render(
         request,
-        "patients/visit_form.html",
-        {
-            "form": form,
-            "patient": patient,
-            "visit": visit,
-            "editing": True,
-            "existing": _existing_by_category(visit_docs),
-        },
+        "patients/edit_visit.html",
+        {"form": form, "patient": patient, "visit": visit, "existing": _existing_by_category(visit_docs)},
     )
 
 
+@never_cache
 @login_required
-@require_POST
 def delete_visit(request, pk):
+    """Same pattern as deleting a patient: GET asks first, POST deletes."""
     visit = get_object_or_404(Visit.objects.select_related("patient"), pk=pk)
     patient = visit.patient
-    visit.delete()
-    messages.success(request, "Visit deleted.")
-    return redirect(patient)
+    if request.method == "POST":
+        visit.delete()
+        messages.success(request, "Visit deleted.")
+        return redirect(patient)
+    return render(request, "patients/delete_visit.html", {"patient": patient, "visit": visit})
 
 
 # --- documents -----------------------------------------------------------
 
+@never_cache
 @login_required
 def document_file(request, pk):
     """Serve a patient document only to a signed-in user."""
@@ -223,14 +259,7 @@ def document_file(request, pk):
     except FileNotFoundError:
         raise Http404("File is missing on the server.")
     content_type = mimetypes.guess_type(doc.original_name)[0] or "application/octet-stream"
-    return FileResponse(handle, content_type=content_type, filename=doc.original_name)
-
-
-@login_required
-@require_POST
-def delete_document(request, pk):
-    doc = get_object_or_404(PatientDocument, pk=pk)
-    patient = doc.patient
-    doc.delete()
-    messages.success(request, "Document removed.")
-    return redirect(patient)
+    response = FileResponse(handle, content_type=content_type, filename=doc.original_name)
+    response["Referrer-Policy"] = "no-referrer"
+    response["X-Robots-Tag"] = "noindex, noarchive"
+    return response

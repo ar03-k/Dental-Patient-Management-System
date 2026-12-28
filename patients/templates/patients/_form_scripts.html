@@ -1,0 +1,37 @@
+<script>
+// "+ Add" puts another file picker straight under the one you clicked; "Remove" takes it away.
+document.addEventListener('DOMContentLoaded', function () {
+    // Save only once, even if the button is tapped twice on a slow connection.
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            if (form.dataset.sending) { return; }
+            form.dataset.sending = '1';
+            setTimeout(function () {
+                form.querySelectorAll('button[type=submit]').forEach(function (b) {
+                    b.disabled = true;
+                    b.textContent = 'Saving...';
+                });
+            }, 0);
+        });
+    });
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) { window.location.reload(); }
+    });
+
+    document.querySelectorAll('.add-more').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var row = this.closest('.upload-group');
+            var category = this.closest('.file-upload-section').id.replace('-uploads', '');
+            var group = document.createElement('div');
+            group.className = 'upload-group';
+            group.innerHTML =
+                '<input type="file" name="' + category + '_files" multiple ' +
+                'accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx">' +
+                '<button type="button" class="btn btn-sm remove-file">Remove</button>';
+            row.parentNode.insertBefore(group, row.nextSibling);
+            group.querySelector('.remove-file').addEventListener('click', function () { group.remove(); });
+            group.querySelector('input').focus();
+        });
+    });
+});
+</script>

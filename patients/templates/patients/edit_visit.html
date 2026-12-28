@@ -1,0 +1,22 @@
+{% extends 'patients/base.html' %}
+{% block title %}Edit Visit | {{ patient.name }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="page-header"><b>Edit Visit for {{ patient.name }}</b></h2>
+    <h3 class="page-header">{{ visit.visit_date|date:"d M Y" }}</h3>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'patients/_visit_fields.html' %}
+
+        <div class="form-buttons">
+            <button type="submit" class="btn"><b>Update Visit</b></button>
+            <a href="{% url 'patient_detail' patient.pk %}" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% include 'patients/_form_styles.html' %}
+{% include 'patients/_form_scripts.html' %}
+{% endblock %}

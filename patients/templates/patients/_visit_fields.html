@@ -1,0 +1,25 @@
+{% if form.non_field_errors %}
+<ul class="messages"><li class="msg error">{{ form.non_field_errors|join:" " }}</li></ul>
+{% endif %}
+
+<div class="form-columns">
+    <div class="form-column">
+        {% include 'patients/_form_row.html' with field=form.visit_date %}
+        {% include 'patients/_form_row.html' with field=form.diagnosis %}
+        {% include 'patients/_form_row.html' with field=form.treatment %}
+
+        {% include 'patients/_upload_section.html' with category='diagnosis' label='Diagnosis Documents' existing=existing.diagnosis %}
+        {% include 'patients/_upload_section.html' with category='treatment' label='Treatment Documents' existing=existing.treatment %}
+    </div>
+
+    <div class="form-column">
+        <!-- Empty row so Medication lines up with Diagnosis on the left -->
+        <div class="form-row empty-row" aria-hidden="true"></div>
+        {% include 'patients/_form_row.html' with field=form.medication %}
+        {% include 'patients/_form_row.html' with field=form.notes %}
+
+        {% include 'patients/_upload_section.html' with category='medication' label='Medication Documents' existing=existing.medication %}
+        {% include 'patients/_upload_section.html' with category='other' label='Other Documents' existing=existing.other %}
+    </div>
+</div>
+<p class="form-hint">Fill in only what applies to this visit. Accepted files: PDF, JPG, PNG, WEBP, DOC, DOCX, up to 10&nbsp;MB each.</p>

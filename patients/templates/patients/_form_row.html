@@ -1,0 +1,7 @@
+<div class="form-row{% if field.errors %} has-error{% endif %}">
+    {{ field.label_tag }}
+    <div class="field-wrap">
+        {{ field }}
+        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+</div>

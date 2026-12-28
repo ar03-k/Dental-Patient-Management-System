@@ -1,0 +1,20 @@
+<div class="file-upload-section" id="{{ category }}-uploads">
+    <h4>{{ label }}</h4>
+    {% if existing %}
+    <ul class="existing-files">
+        {% for doc in existing %}
+        <li>
+            <a href="{% url 'document_file' doc.pk %}" target="_blank" rel="noopener">{{ doc.original_name }}</a>
+            <label class="remove-check"><input type="checkbox" name="remove_docs" value="{{ doc.pk }}"> Remove</label>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="upload-group">
+        <input type="file" name="{{ category }}_files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" aria-label="{{ label }}">
+        <button type="button" class="btn btn-sm add-more">
+            <span class="plus-icon">+</span>
+            <span class="add-text">Add</span>
+        </button>
+    </div>
+</div>
